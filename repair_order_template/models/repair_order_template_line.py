@@ -35,12 +35,12 @@ class RepairOrderTemplateLine(models.Model):
         required=True,
     )
     product_uom_category_id = fields.Many2one(
-        related="product_id.uom_id.category_id",
+        related="product_id.uom_id.relative_uom_id",
     )
     product_uom = fields.Many2one(
         "uom.uom",
         string="Unit of Measure",
-        domain="[('category_id', '=', product_uom_category_id)]",
+        domain="[('relative_uom_id', '=', product_uom_category_id)]",
         compute="_compute_product_uom",
         readonly=False,
         required=True,
@@ -59,9 +59,10 @@ class RepairOrderTemplateLine(models.Model):
             rec.product_uom = rec.product_id.uom_id
 
     def _prepare_move_values(self):
+        # saas-19.3 stock.move uses uom_id, not product_uom
         return {
             "repair_line_type": self.type,
             "product_id": self.product_id.id,
-            "product_uom": self.product_uom.id,
+            "uom_id": self.product_uom.id,
             "product_uom_qty": self.product_uom_qty,
         }
